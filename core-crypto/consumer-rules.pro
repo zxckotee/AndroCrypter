@@ -2,3 +2,7 @@
 -keepclasseswithmembernames class org.hcvault.core.crypto.internal.NativeVolume {
     native <methods>;
 }
+-keep class org.hcvault.core.crypto.VolumeInfo { *; }
+-keep class org.hcvault.core.crypto.VfsEntry { *; }
+-keep enum org.hcvault.core.crypto.VolumeFilesystemKind { *; }
+-keep enum org.hcvault.core.crypto.VolumeHeaderMode { *; }

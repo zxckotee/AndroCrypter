@@ -88,6 +88,7 @@ set(VERACRYPT_CRYPTO_SRC
 
 set(HCVAULT_VFS_SRC
     ${CMAKE_CURRENT_SOURCE_DIR}/vfs/vfs_fat.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/vfs/vfs_exfat.c
 )
 
 set(HCVAULT_WRAPPER_SRC

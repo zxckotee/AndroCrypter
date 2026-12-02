@@ -380,6 +380,13 @@ vfs_status vfs_open(vc_volume* vol, vfs_ctx** out) {
     if (st != VFS_OK) {
         return st;
     }
+    if (memcmp(boot + 3, "NTFS    ", 8) == 0) {
+        return VFS_ERR_UNSUPPORTED;
+    }
+    if (memcmp(boot + 3, "EXFAT   ", 8) == 0) {
+        return vfs_exfat_open(vol, boot, out);
+    }
+
     int bits = boot_is_fat(boot);
     if (bits == 0) {
         uint16_t bps = u16le(boot + 11);
@@ -400,6 +407,7 @@ vfs_status vfs_open(vc_volume* vol, vfs_ctx** out) {
         return VFS_ERR_INTERNAL;
     }
     ctx->vol = vol;
+    ctx->fs_type = VFS_FS_FAT;
     ctx->fat_bits = bits;
     ctx->bytes_per_sector = u16le(boot + 11);
     ctx->sectors_per_cluster = boot[13];
@@ -443,6 +451,9 @@ void vfs_close(vfs_ctx* ctx) {
 vfs_status vfs_list_dir(vfs_ctx* ctx, const char* path, vfs_dirent* entries, size_t cap, size_t* count) {
     if (ctx == NULL || entries == NULL || cap == 0) {
         return VFS_ERR_INTERNAL;
+    }
+    if (ctx->fs_type == VFS_FS_EXFAT) {
+        return vfs_exfat_list_dir(ctx, path, entries, cap, count);
     }
     if (path == NULL) {
         path = "/";
@@ -495,6 +506,9 @@ vfs_status vfs_list_dir(vfs_ctx* ctx, const char* path, vfs_dirent* entries, siz
 vfs_status vfs_read_file(vfs_ctx* ctx, const char* path, void* buf, size_t cap, size_t* out_len) {
     if (ctx == NULL || path == NULL || buf == NULL) {
         return VFS_ERR_INTERNAL;
+    }
+    if (ctx->fs_type == VFS_FS_EXFAT) {
+        return vfs_exfat_read_file(ctx, path, buf, cap, out_len);
     }
     uint32_t fat_bytes =
         ((ctx->fat_bits == 32) ? ctx->sectors_per_fat32 : ctx->sectors_per_fat16) * ctx->bytes_per_sector;

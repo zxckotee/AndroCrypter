@@ -7,8 +7,28 @@
     <string name="open_title">Unlock volume</string>
     <string name="open_pick_volume">Pick .hc file</string>
     <string name="open_password">Password</string>
+    <string name="open_pim">PIM (optional, 0 = default)</string>
+    <string name="open_pick_keyfiles">Add keyfiles</string>
+    <string name="open_keyfiles_count">Keyfiles: %1$d</string>
+    <string name="open_header_auto">Auto-detect volume</string>
+    <string name="open_header_normal">Normal volume only</string>
+    <string name="open_header_hidden">Hidden volume only</string>
     <string name="open_unlock">Unlock</string>
     <string name="open_back">Back</string>
     <string name="browse_header" tools:ignore="PluralsCandidate">Decrypted area: %1$d bytes — %2$d root entries</string>
     <string name="browse_close">Close volume</string>
+    <string name="browse_path">Path: %1$s</string>
+    <string name="browse_up">Up</string>
+    <string name="browse_share_file">Share file</string>
+    <string name="home_create_volume">Create volume</string>
+    <string name="create_title">Create volume</string>
+    <string name="create_size_mb">Size (MiB)</string>
+    <string name="create_submit">Create</string>
+    <string name="err_auth">Wrong password or keyfiles.</string>
+    <string name="err_cancelled">Unlock cancelled.</string>
+    <string name="err_unsupported">This volume format is not supported on this device.</string>
+    <string name="err_keyfile">Invalid or empty keyfile.</string>
+    <string name="err_io">I/O error while reading the volume.</string>
+    <string name="err_internal">Internal error. Try again.</string>
+    <string name="ntfs_mount_required">This volume uses NTFS. Browse requires Magisk mount mode (Settings → Mount).</string>
 </resources>

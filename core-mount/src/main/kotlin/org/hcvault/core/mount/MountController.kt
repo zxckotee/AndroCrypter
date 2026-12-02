@@ -18,11 +18,12 @@ typealias RootProbe = suspend () -> RootStatus
 class MountController @Inject constructor(
     private val rootShell: RootShell,
     private val rootStatusSource: RootStatusSource,
+    private val mountDaemonResolver: MountDaemonResolver,
 ) {
     constructor(
         rootShell: RootShell,
         rootProbe: RootProbe,
-    ) : this(rootShell, LambdaRootStatusSource(rootProbe))
+    ) : this(rootShell, LambdaRootStatusSource(rootProbe), MountDaemonResolver { null })
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _state = MutableStateFlow(MountControllerState())
@@ -85,7 +86,11 @@ class MountController @Inject constructor(
                 }
                 return@launch
             }
-            // Placeholder until RootService + hcvault-mountd are wired (E6 follow-up).
+            val mountd = mountDaemonResolver.resolve()
+            if (mountd == null) {
+                HcLog.d(TAG, "Mount daemon not packaged yet")
+            }
+            // Placeholder until RootService + hcvault-mountd exec via password-fd (see threat-model.md).
             _state.update {
                 it.copy(
                     mountPhase = MountPhase.Error,

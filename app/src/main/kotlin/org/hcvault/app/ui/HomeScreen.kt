@@ -26,6 +26,7 @@ const val TAG_ROOT_STATUS = "home_root_status"
 @Composable
 fun HomeScreen(
     onOpenVolume: () -> Unit = {},
+    onCreateVolume: () -> Unit = {},
     previewState: HomeUiState? = null,
     onMountAction: (() -> Unit)? = null,
 ) {
@@ -33,6 +34,7 @@ fun HomeScreen(
         HomeScreenContent(
             state = previewState,
             onOpenVolume = onOpenVolume,
+            onCreateVolume = onCreateVolume,
             onMountAction = onMountAction,
         )
         return
@@ -42,6 +44,7 @@ fun HomeScreen(
     HomeScreenContent(
         state = state,
         onOpenVolume = onOpenVolume,
+        onCreateVolume = onCreateVolume,
         onMountAction = { viewModel.onMountAction() },
     )
 }
@@ -50,6 +53,7 @@ fun HomeScreen(
 private fun HomeScreenContent(
     state: HomeUiState,
     onOpenVolume: () -> Unit,
+    onCreateVolume: () -> Unit,
     onMountAction: (() -> Unit)?,
 ) {
     Scaffold { padding ->
@@ -85,6 +89,9 @@ private fun HomeScreenContent(
             }
             Button(onClick = onOpenVolume, modifier = Modifier.testTag(TAG_OPEN_BUTTON)) {
                 Text(stringResource(R.string.home_open_volume))
+            }
+            Button(onClick = onCreateVolume) {
+                Text(stringResource(R.string.home_create_volume))
             }
         }
     }

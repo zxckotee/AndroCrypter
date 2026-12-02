@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import org.hcvault.app.R
+import org.hcvault.app.ui.toUserMessage
+import org.hcvault.app.ui.toVaultError
+import org.hcvault.core.crypto.VolumeHeaderMode
 import org.hcvault.core.storage.SafVolumeIo
 
 const val TAG_OPEN_UNLOCK = "open_unlock_button"
@@ -41,6 +45,7 @@ fun OpenScreen(
     val context = LocalContext.current
     val saf = remember { SafVolumeIo(context) }
     var password by remember { mutableStateOf("") }
+    var pimText by remember { mutableStateOf("0") }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
@@ -51,6 +56,12 @@ fun OpenScreen(
                 )
             }
             viewModel.onVolumePicked(uri, saf.displayName(uri))
+        }
+    }
+
+    val keyfilePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            viewModel.onKeyfilesPicked(uris)
         }
     }
 
@@ -70,9 +81,7 @@ fun OpenScreen(
         ) {
             Text(stringResource(R.string.open_title))
             Button(onClick = { picker.launch(arrayOf("*/*")) }) {
-                Text(
-                    state.displayName ?: stringResource(R.string.open_pick_volume),
-                )
+                Text(state.displayName ?: stringResource(R.string.open_pick_volume))
             }
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
@@ -81,8 +90,28 @@ fun OpenScreen(
                 label = { Text(stringResource(R.string.open_password)) },
                 singleLine = true,
             )
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = pimText,
+                onValueChange = {
+                    pimText = it
+                    viewModel.onPimChanged(it)
+                },
+                label = { Text(stringResource(R.string.open_pim)) },
+                singleLine = true,
+            )
+            Button(onClick = { keyfilePicker.launch(arrayOf("*/*")) }) {
+                Text(
+                    if (state.keyfileUris.isEmpty()) {
+                        stringResource(R.string.open_pick_keyfiles)
+                    } else {
+                        stringResource(R.string.open_keyfiles_count, state.keyfileUris.size)
+                    },
+                )
+            }
+            RowHeaderMode(state.headerMode, viewModel::onHeaderModeChanged)
             if (state.errorMessage != null) {
-                Text(state.errorMessage!!)
+                Text(state.errorMessage!!.toVaultError().toUserMessage(context))
             }
             if (state.busy) {
                 CircularProgressIndicator()
@@ -103,5 +132,26 @@ fun OpenScreen(
                 Text(stringResource(R.string.open_back))
             }
         }
+    }
+}
+
+@Composable
+private fun RowHeaderMode(selected: VolumeHeaderMode, onSelect: (VolumeHeaderMode) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FilterChip(
+            selected = selected == VolumeHeaderMode.Auto,
+            onClick = { onSelect(VolumeHeaderMode.Auto) },
+            label = { Text(stringResource(R.string.open_header_auto)) },
+        )
+        FilterChip(
+            selected = selected == VolumeHeaderMode.NormalOnly,
+            onClick = { onSelect(VolumeHeaderMode.NormalOnly) },
+            label = { Text(stringResource(R.string.open_header_normal)) },
+        )
+        FilterChip(
+            selected = selected == VolumeHeaderMode.HiddenOnly,
+            onClick = { onSelect(VolumeHeaderMode.HiddenOnly) },
+            label = { Text(stringResource(R.string.open_header_hidden)) },
+        )
     }
 }

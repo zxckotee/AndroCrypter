@@ -9,8 +9,9 @@ Two modes:
 2. **Mounted (Magisk).** With Magisk or a compatible `su` (libsu, mount-master) the decrypted volume
    is exposed through loop + kernel mount. Planned after the non-mounted MVP.
 
-Status: bootstrap. See [docs/architecture.md](docs/architecture.md) for the design and
-[docs/testing-docker.md](docs/testing-docker.md) for the CI/test setup.
+Status: Stage 1 complete; PROD track (Play AAB) documented in [docs/supported-volumes.md](docs/supported-volumes.md),
+[docs/acceptance-checklist.md](docs/acceptance-checklist.md), and [docs/play-release.md](docs/play-release.md).
+See [docs/architecture.md](docs/architecture.md) and [docs/testing-docker.md](docs/testing-docker.md).
 
 ## Quick start
 
@@ -37,6 +38,12 @@ JDK 17, Android SDK (platform 36, build-tools 36.0.0, NDK 27.2.12479018, CMake 3
 
 ```bash
 ./gradlew detekt lintDebug testDebugUnitTest assembleDebug
+
+Release AAB (requires upload keystore env — see `app/build.gradle.kts`):
+
+```bash
+./gradlew bundleRelease
+```
 ```
 
 ## Project layout
