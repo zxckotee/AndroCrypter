@@ -17,7 +17,7 @@ typealias RootProbe = suspend () -> RootStatus
 @Singleton
 class MountController @Inject constructor(
     private val rootShell: RootShell,
-    private val rootProbe: RootProbe = { RootEnvironmentProbe.probe() },
+    private val rootProbe: RootProbe,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
