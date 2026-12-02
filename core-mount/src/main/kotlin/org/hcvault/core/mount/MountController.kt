@@ -17,8 +17,12 @@ typealias RootProbe = suspend () -> RootStatus
 @Singleton
 class MountController @Inject constructor(
     private val rootShell: RootShell,
-    private val rootProbe: RootProbe,
+    private val rootStatusSource: RootStatusSource,
 ) {
+    constructor(
+        rootShell: RootShell,
+        rootProbe: RootProbe,
+    ) : this(rootShell, LambdaRootStatusSource(rootProbe))
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _state = MutableStateFlow(MountControllerState())
@@ -29,7 +33,7 @@ class MountController @Inject constructor(
     }
 
     suspend fun refreshRootStatus() {
-        val status = rootProbe()
+        val status = rootStatusSource.probe()
         _state.update { current ->
             current.copy(
                 rootStatus = status,
