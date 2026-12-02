@@ -15,6 +15,9 @@ internal class VolumeSessionImpl(
     override val dataSizeBytes: Long
         get() = NativeVolume.nativeDataSize(handle)
 
+    override val info: VolumeInfo?
+        get() = if (closed) null else NativeVolume.nativeGetInfo(handle)
+
     override suspend fun read(offset: Long, length: Int): VaultResult<ByteArray> = withContext(Dispatchers.IO) {
         checkOpen()
         if (length <= 0) {
@@ -27,6 +30,21 @@ internal class VolumeSessionImpl(
         } else {
             VaultResult.Ok(buf)
         }
+    }
+
+    override suspend fun listDirectory(path: String): VaultResult<List<VfsEntry>> = withContext(Dispatchers.IO) {
+        checkOpen()
+        val normalized = path.trim().ifEmpty { "/" }
+        val entries = NativeVolume.nativeListDir(handle, normalized)
+            ?: return@withContext VaultResult.Err(VaultError.UnsupportedFormat)
+        VaultResult.Ok(entries.toList())
+    }
+
+    override suspend fun readFile(path: String, maxBytes: Long): VaultResult<ByteArray> = withContext(Dispatchers.IO) {
+        checkOpen()
+        val bytes = NativeVolume.nativeReadFile(handle, path, maxBytes)
+            ?: return@withContext VaultResult.Err(VaultError.Io("read file"))
+        VaultResult.Ok(bytes)
     }
 
     override fun close() {
@@ -55,6 +73,7 @@ internal fun mapStatus(code: Int): VaultError = when (code) {
     VC_ERR_AUTH -> VaultError.Auth
     VC_ERR_CANCELLED -> VaultError.Cancelled
     VC_ERR_UNSUPPORTED -> VaultError.UnsupportedFormat
+    VC_ERR_KEYFILE -> VaultError.Io("keyfile")
     VC_ERR_IO -> VaultError.Io("native I/O")
     else -> VaultError.Internal("native status $code")
 }
@@ -63,3 +82,4 @@ private const val VC_ERR_AUTH = 1
 private const val VC_ERR_CANCELLED = 2
 private const val VC_ERR_UNSUPPORTED = 3
 private const val VC_ERR_IO = 4
+private const val VC_ERR_KEYFILE = 9

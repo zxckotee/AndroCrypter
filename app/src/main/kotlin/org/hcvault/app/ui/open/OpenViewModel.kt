@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import org.hcvault.app.session.SessionManager
 import org.hcvault.core.common.SecretChars
 import org.hcvault.core.common.VaultResult
+import org.hcvault.core.crypto.VolumeHeaderMode
 import org.hcvault.core.storage.VolumeRepository
 
 data class OpenUiState(
@@ -21,12 +22,16 @@ data class OpenUiState(
     val busy: Boolean = false,
     val errorMessage: String? = null,
     val opened: Boolean = false,
+    val pim: Int = 0,
+    val headerMode: VolumeHeaderMode = VolumeHeaderMode.Auto,
+    val keyfileUris: List<Uri> = emptyList(),
 )
 
 @HiltViewModel
 class OpenViewModel @Inject constructor(
     private val repository: VolumeRepository,
     private val sessions: SessionManager,
+    private val keyfileIo: KeyfileIo,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(OpenUiState())
@@ -36,13 +41,43 @@ class OpenViewModel @Inject constructor(
         _state.update { it.copy(volumeUri = uri, displayName = displayName, errorMessage = null) }
     }
 
+    fun onPimChanged(text: String) {
+        val pim = text.toIntOrNull() ?: 0
+        _state.update { it.copy(pim = pim.coerceAtLeast(0)) }
+    }
+
+    fun onHeaderModeChanged(mode: VolumeHeaderMode) {
+        _state.update { it.copy(headerMode = mode) }
+    }
+
+    fun onKeyfilesPicked(uris: List<Uri>) {
+        _state.update { it.copy(keyfileUris = uris) }
+    }
+
     fun unlock(passwordChars: CharArray) {
-        val uri = _state.value.volumeUri ?: return
+        val snapshot = _state.value
+        val uri = snapshot.volumeUri ?: return
         viewModelScope.launch {
             _state.update { it.copy(busy = true, errorMessage = null) }
             val secret = SecretChars.takeOwnership(passwordChars)
+            val keyfiles = when (val loaded = keyfileIo.readAll(snapshot.keyfileUris)) {
+                is VaultResult.Err -> {
+                    _state.update { it.copy(busy = false, errorMessage = loaded.error.code) }
+                    secret.wipe()
+                    return@launch
+                }
+                is VaultResult.Ok -> loaded.value
+            }
             try {
-                when (val result = repository.openVolume(uri, secret)) {
+                when (
+                    val result = repository.openVolume(
+                        uri,
+                        secret,
+                        snapshot.pim,
+                        keyfiles,
+                        snapshot.headerMode,
+                    )
+                ) {
                     is VaultResult.Ok -> {
                         sessions.attach(result.value)
                         _state.update { it.copy(busy = false, opened = true) }
@@ -55,6 +90,7 @@ class OpenViewModel @Inject constructor(
                 }
             } finally {
                 secret.wipe()
+                keyfiles.forEach { it.fill(0) }
             }
         }
     }

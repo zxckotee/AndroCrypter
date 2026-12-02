@@ -21,6 +21,12 @@ jobs:
         run: |
           export HOST_UID=$(id -u) HOST_GID=$(id -g)
           docker compose run --rm android-ci-nokvm
+      - name: release bundle smoke
+        env:
+          TEST_VOLUME_PASSWORD: ${{ secrets.TEST_VOLUME_PASSWORD }}
+        run: |
+          export HOST_UID=$(id -u) HOST_GID=$(id -g)
+          docker compose run --rm android-ci-nokvm scripts/ci/build-release-aab.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

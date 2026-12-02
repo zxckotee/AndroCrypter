@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import org.hcvault.app.ui.browse.BrowseScreen
+import org.hcvault.app.ui.create.CreateScreen
 import org.hcvault.app.ui.open.OpenScreen
 
 @Composable
@@ -14,6 +15,13 @@ fun HcVaultNavHost() {
         composable<HomeRoute> {
             HomeScreen(
                 onOpenVolume = { navController.navigate(OpenRoute) },
+                onCreateVolume = { navController.navigate(CreateRoute) },
+            )
+        }
+        composable<CreateRoute> {
+            CreateScreen(
+                onBack = { navController.popBackStack() },
+                onCreated = { navController.popBackStack() },
             )
         }
         composable<OpenRoute> {

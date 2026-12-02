@@ -10,3 +10,6 @@ data object OpenRoute
 
 @Serializable
 data object BrowseRoute
+
+@Serializable
+data object CreateRoute

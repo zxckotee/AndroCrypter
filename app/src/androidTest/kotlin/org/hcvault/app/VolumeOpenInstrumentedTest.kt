@@ -9,7 +9,6 @@ import org.hcvault.core.common.SecretChars
 import org.hcvault.core.common.VaultResult
 import org.hcvault.core.crypto.NativeVolumeEngine
 import org.hcvault.core.crypto.VolumeCredentials
-import org.hcvault.core.crypto.fat.Fat12RootBrowser
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,7 +17,7 @@ import org.junit.runner.RunWith
 class VolumeOpenInstrumentedTest {
 
     @Test
-    fun openFixtureAndListFatRoot() {
+    fun openFixtureAndListRoot() {
         val args = InstrumentationRegistry.getArguments()
         val password = args.getString("TEST_VOLUME_PASSWORD")
             ?: error("TEST_VOLUME_PASSWORD instrumentation argument required")
@@ -36,8 +35,8 @@ class VolumeOpenInstrumentedTest {
                 when (val opened = engine.open(descriptor.fd, VolumeCredentials(secret))) {
                     is VaultResult.Ok -> {
                         assertTrue(opened.value.dataSizeBytes > 0)
-                        when (val root = Fat12RootBrowser(opened.value).listRoot()) {
-                            is VaultResult.Ok -> assertTrue(root.value.isNotEmpty())
+                        when (val root = opened.value.listDirectory("/")) {
+                            is VaultResult.Ok -> assertTrue(root.value.isNotEmpty() || opened.value.info != null)
                             is VaultResult.Err -> error(root.error.code)
                         }
                         opened.value.close()

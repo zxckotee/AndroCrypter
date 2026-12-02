@@ -17,3 +17,6 @@ Native volume layer (added in the native-volume-core change):
 "VeraCrypt" and "TrueCrypt" are names of their respective owners. HCVault is an independent
 application that is compatible with the VeraCrypt volume format; it is not affiliated with or
 endorsed by IDRIX or the TrueCrypt Foundation.
+
+Privacy: HCVault does not transmit volume passwords or file contents to a vendor server. A privacy
+policy URL is required for Google Play distribution (see docs/play-release.md).

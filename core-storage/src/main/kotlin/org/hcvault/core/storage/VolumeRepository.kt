@@ -11,8 +11,8 @@ import org.hcvault.core.common.VaultResult
 import org.hcvault.core.crypto.VolumeCredentials
 import org.hcvault.core.crypto.VolumeEngine
 import org.hcvault.core.crypto.VolumeSession
-import org.hcvault.core.crypto.fat.Fat12RootBrowser
-import org.hcvault.core.crypto.fat.FatRootEntry
+import org.hcvault.core.crypto.VfsEntry
+import org.hcvault.core.crypto.VolumeHeaderMode
 
 class VolumeRepository @Inject constructor(
     private val engine: VolumeEngine,
@@ -23,10 +23,12 @@ class VolumeRepository @Inject constructor(
         uri: Uri,
         password: SecretChars,
         pim: Int = 0,
+        keyfiles: List<ByteArray> = emptyList(),
+        headerMode: VolumeHeaderMode = VolumeHeaderMode.Auto,
     ): VaultResult<VolumeSession> = withContext(Dispatchers.IO) {
         when (val pfdResult = safVolumeIo.openReadOnly(uri)) {
             is VaultResult.Err -> return@withContext pfdResult
-            is VaultResult.Ok -> openWithDescriptor(pfdResult.value, password, pim)
+            is VaultResult.Ok -> openWithDescriptor(pfdResult.value, password, pim, keyfiles, headerMode)
         }
     }
 
@@ -34,25 +36,29 @@ class VolumeRepository @Inject constructor(
         path: String,
         password: SecretChars,
         pim: Int = 0,
+        keyfiles: List<ByteArray> = emptyList(),
+        headerMode: VolumeHeaderMode = VolumeHeaderMode.Auto,
     ): VaultResult<VolumeSession> = withContext(Dispatchers.IO) {
         when (val pfdResult = safVolumeIo.openReadOnlyPath(path)) {
             is VaultResult.Err -> return@withContext pfdResult
-            is VaultResult.Ok -> openWithDescriptor(pfdResult.value, password, pim)
+            is VaultResult.Ok -> openWithDescriptor(pfdResult.value, password, pim, keyfiles, headerMode)
         }
     }
 
-    suspend fun listFatRoot(session: VolumeSession): VaultResult<List<FatRootEntry>> =
-        Fat12RootBrowser(session).listRoot()
+    suspend fun listDirectory(session: VolumeSession, path: String = "/"): VaultResult<List<VfsEntry>> =
+        session.listDirectory(path)
 
     private suspend fun openWithDescriptor(
         descriptor: ParcelFileDescriptor,
         password: SecretChars,
         pim: Int,
+        keyfiles: List<ByteArray>,
+        headerMode: VolumeHeaderMode,
     ): VaultResult<VolumeSession> {
         return try {
             val dup = descriptor.dup()
             descriptor.close()
-            val credentials = VolumeCredentials(password, pim)
+            val credentials = VolumeCredentials(password, pim, keyfiles, headerMode)
             when (val opened = engine.open(dup.fd, credentials)) {
                 is VaultResult.Err -> {
                     dup.close()
