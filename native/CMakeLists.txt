@@ -139,6 +139,9 @@ if(NOT ANDROID)
     add_executable(hcvault-seed-png ${CMAKE_CURRENT_SOURCE_DIR}/tools/hcvault-seed-png.c)
     target_link_libraries(hcvault-seed-png PRIVATE hcvault_vfs)
 
+    add_executable(hcvault-seed-root-file ${CMAKE_CURRENT_SOURCE_DIR}/tools/hcvault-seed-root-file.c)
+    target_link_libraries(hcvault-seed-root-file PRIVATE hcvault_vfs)
+
     add_executable(hcvault-vfs-digest ${CMAKE_CURRENT_SOURCE_DIR}/tools/hcvault-vfs-digest.c)
     target_link_libraries(hcvault-vfs-digest PRIVATE hcvault_vfs)
 
