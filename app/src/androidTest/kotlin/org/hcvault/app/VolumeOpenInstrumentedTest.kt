@@ -36,7 +36,11 @@ class VolumeOpenInstrumentedTest {
                     is VaultResult.Ok -> {
                         assertTrue(opened.value.dataSizeBytes > 0)
                         when (val root = opened.value.listDirectory("/")) {
-                            is VaultResult.Ok -> assertTrue(root.value.isNotEmpty() || opened.value.info != null)
+                            is VaultResult.Ok -> {
+                                assertTrue("root listing empty", root.value.isNotEmpty())
+                                val readme = root.value.find { it.name.equals("README.TXT", ignoreCase = true) }
+                                assertTrue("README.TXT missing in fixture root", readme != null && !readme.isDirectory)
+                            }
                             is VaultResult.Err -> error(root.error.code)
                         }
                         opened.value.close()

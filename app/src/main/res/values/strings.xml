@@ -18,6 +18,8 @@
     <string name="browse_header" tools:ignore="PluralsCandidate">Decrypted area: %1$d bytes — %2$d root entries</string>
     <string name="browse_close">Close volume</string>
     <string name="browse_path">Path: %1$s</string>
+    <string name="browse_volume_info">Cipher: %1$s | PRF: %2$s | FS: %3$s%4$s</string>
+    <string name="browse_volume_hidden_suffix"> (hidden)</string>
     <string name="browse_up">Up</string>
     <string name="browse_share_file">Share file</string>
     <string name="home_create_volume">Create volume</string>

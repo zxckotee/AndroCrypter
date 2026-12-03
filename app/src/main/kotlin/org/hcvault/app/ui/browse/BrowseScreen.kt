@@ -48,6 +48,17 @@ fun BrowseScreen(
                 ),
             )
             Text(stringResource(R.string.browse_path, state.currentPath))
+            state.volumeInfo?.let { info ->
+                Text(
+                    stringResource(
+                        R.string.browse_volume_info,
+                        info.cipherName,
+                        info.prfName,
+                        info.filesystemKind.name,
+                        if (info.hidden) stringResource(R.string.browse_volume_hidden_suffix) else "",
+                    ),
+                )
+            }
             if (state.ntfsNotice != null) {
                 Text(VolumeFilesystemKind.Ntfs.mountRequiredMessage(context).orEmpty())
             }

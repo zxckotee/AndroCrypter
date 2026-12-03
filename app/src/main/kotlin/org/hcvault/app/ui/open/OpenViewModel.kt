@@ -14,6 +14,7 @@ import org.hcvault.app.session.SessionManager
 import org.hcvault.core.common.SecretChars
 import org.hcvault.core.common.VaultResult
 import org.hcvault.core.crypto.VolumeHeaderMode
+import org.hcvault.core.storage.KeyfileIo
 import org.hcvault.core.storage.VolumeRepository
 
 data class OpenUiState(
