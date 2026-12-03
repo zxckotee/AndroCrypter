@@ -18,6 +18,7 @@ import org.hcvault.app.session.SessionManager
 import org.hcvault.core.common.VaultResult
 import org.hcvault.core.crypto.VfsEntry
 import org.hcvault.core.crypto.VolumeFilesystemKind
+import org.hcvault.core.crypto.VolumeInfo
 import org.hcvault.core.storage.VolumeRepository
 
 data class BrowseUiState(
@@ -27,6 +28,7 @@ data class BrowseUiState(
     val dataSizeBytes: Long = 0,
     val currentPath: String = "/",
     val ntfsNotice: String? = null,
+    val volumeInfo: VolumeInfo? = null,
 )
 
 @HiltViewModel
@@ -98,6 +100,7 @@ class BrowseViewModel @Inject constructor(
                 dataSizeBytes = session.dataSizeBytes,
                 currentPath = path,
                 ntfsNotice = if (ntfs) "NTFS" else null,
+                volumeInfo = session.info,
             )
         }
         if (ntfs) {
@@ -115,5 +118,5 @@ class BrowseViewModel @Inject constructor(
     }
 
     private fun joinPath(parent: String, name: String): String =
-        if (parent == "/" || parent.isEmpty()) "/$name" else "$parent/$name"
+        if (parent == "/" || parent.isEmpty()) name else "$parent/$name"
 }

@@ -10,6 +10,7 @@ import org.hcvault.core.common.VaultError
 import org.hcvault.core.common.VaultResult
 import org.hcvault.core.crypto.VolumeCredentials
 import org.hcvault.core.crypto.VolumeEngine
+import org.hcvault.core.crypto.VolumeInfo
 import org.hcvault.core.crypto.VolumeSession
 import org.hcvault.core.crypto.VfsEntry
 import org.hcvault.core.crypto.VolumeHeaderMode
@@ -79,7 +80,15 @@ private class ManagedVolumeSession(
     override val dataSizeBytes: Long
         get() = inner.dataSizeBytes
 
+    override val info: VolumeInfo?
+        get() = inner.info
+
     override suspend fun read(offset: Long, length: Int): VaultResult<ByteArray> = inner.read(offset, length)
+
+    override suspend fun listDirectory(path: String): VaultResult<List<VfsEntry>> = inner.listDirectory(path)
+
+    override suspend fun readFile(path: String, maxBytes: Long): VaultResult<ByteArray> =
+        inner.readFile(path, maxBytes)
 
     override fun close() {
         inner.close()
